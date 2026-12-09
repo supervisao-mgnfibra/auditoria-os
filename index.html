@@ -138,6 +138,14 @@ input:focus,textarea:focus,button:focus-visible{outline:2px solid var(--red);out
     <p class="hint" id="hmac" style="display:none">Para cada equipamento: os <b>4 últimos dígitos</b> do MAC e onde foi lançado. O correto é <b>comodato</b>.</p>
   </section>
 
+  <section class="card">
+    <h2>Itens extras <span class="tag op">Se houver</span></h2>
+    <div class="row"><label class="chk"><input type="checkbox" data-x="ff"> Fixa fio</label><label class="ex" id="ex-ff">Quantidade (un)<input type="number" min="1" inputmode="numeric" placeholder="0" id="q-ff"></label></div>
+    <div class="row"><label class="chk"><input type="checkbox" data-x="eg"> Enforca gato</label><label class="ex" id="ex-eg">Quantidade (un)<input type="number" min="1" inputmode="numeric" placeholder="0" id="q-eg"></label></div>
+    <div class="row"><label class="chk"><input type="checkbox" data-x="est"> Esticador</label><label class="ex" id="ex-est">Quantidade (un)<input type="number" min="1" inputmode="numeric" placeholder="0" id="q-est"></label></div>
+    <div class="row"><label class="chk"><input type="checkbox" data-x="rj"> Conector RJ45 / RJ11</label><label class="ex" id="ex-rj">Quantidade (un)<input type="number" min="1" inputmode="numeric" placeholder="0" id="q-rj"></label></div>
+    <div class="row"><label class="chk"><input type="checkbox" data-x="utp"> Cabo UTP</label><label class="ex" id="ex-utp">Metros de cabo<input type="number" min="1" inputmode="numeric" placeholder="0" id="q-utp"></label></div>
+  </section>
   <style>
   .ph{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;padding:10px 0;border-top:1px solid var(--line)}
   .ph:first-of-type{border-top:0}
@@ -162,14 +170,11 @@ input:focus,textarea:focus,button:focus-visible{outline:2px solid var(--red);out
         <label class="f">Final<input type="number" id="mf" inputmode="numeric"></label></div></div>
     <p class="hint" id="hmet">Digite as leituras das fotos: o sistema calcula e compara com a metragem lançada.</p>
   </section>
-
   <section class="card">
-    <h2>Itens extras <span class="tag op">Se houver</span></h2>
-    <div class="row"><label class="chk"><input type="checkbox" data-x="ff"> Fixa fio</label><label class="ex" id="ex-ff">Quantidade (un)<input type="number" min="1" inputmode="numeric" placeholder="0" id="q-ff"></label></div>
-    <div class="row"><label class="chk"><input type="checkbox" data-x="eg"> Enforca gato</label><label class="ex" id="ex-eg">Quantidade (un)<input type="number" min="1" inputmode="numeric" placeholder="0" id="q-eg"></label></div>
-    <div class="row"><label class="chk"><input type="checkbox" data-x="utp"> Cabo UTP</label><label class="ex" id="ex-utp">Metros de cabo<input type="number" min="1" inputmode="numeric" placeholder="0" id="q-utp"></label></div>
-    <label class="f" style="margin-top:10px">Observações<textarea id="obs" placeholder="Algo fora do padrão? Escreva aqui."></textarea></label>
+    <h2>Observações</h2>
+    <label class="f"><textarea aria-label="Observações" id="obs" placeholder="Algo fora do padrão? Escreva aqui."></textarea></label>
   </section>
+
 </div>
 
 <style>
@@ -323,7 +328,7 @@ function calc(){
 }
 
 function extras(){
-  const n={ff:'Fixa fio',eg:'Enforca gato',utp:'Cabo UTP'},u={ff:'un',eg:'un',utp:'m'},o=[];
+  const n={ff:'Fixa fio',eg:'Enforca gato',est:'Esticador',rj:'RJ45/RJ11',utp:'Cabo UTP'},u={ff:'un',eg:'un',est:'un',rj:'un',utp:'m'},o=[];
   document.querySelectorAll('[data-x]').forEach(c=>{if(c.checked){const q=$('q-'+c.dataset.x).value;o.push(n[c.dataset.x]+(q?' ('+q+' '+u[c.dataset.x]+')':''))}});
   return o;
 }
@@ -389,7 +394,7 @@ $('save').onclick=async()=>{
   b.disabled=false;b.textContent='Registrar no SGP';
 };
 $('clr').onclick=()=>{
-  ['os','cli','tec','met','obs','q-ff','q-eg','q-utp'].forEach(i=>$(i).value='');
+  ['os','cli','tec','met','obs','q-ff','q-eg','q-est','q-rj','q-utp'].forEach(i=>$(i).value='');
   st.apc=st.upc=0;st.fibra=st.equip=st.flocal=null;$('apc').textContent=0;$('upc').textContent=0;
   document.querySelectorAll('.seg button').forEach(b=>b.classList.remove('on'));
   for(const k in macv)delete macv[k];for(const k in lanc)delete lanc[k];$('macs').innerHTML='';$('hmac').style.display='none';['mi','mf','pmot'].forEach(i=>$(i).value='');
