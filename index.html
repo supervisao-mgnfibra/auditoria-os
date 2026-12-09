@@ -358,9 +358,9 @@ function hist(){
 function comentarioSGP(r){
   const d=$('dt').value.split('-').reverse().join('/'),L=['AUDITORIA DE O.S. DE '+TIPOS[tipoAtual].nome.toUpperCase(),
     'Auditor: {AUDITOR} | Técnico: '+($('tec').value||'-')+' | Data: '+d,''];
-  if(r.ok){L.push('CONFORMIDADE ✅','Parabéns'+($('tec').value?', '+$('tec').value:'')+'! Instalação auditada sem inconformidades.');
+  if(r.ok){L.push('🟢 CONFORMIDADE','Parabéns'+($('tec').value?', '+$('tec').value:'')+'! Instalação auditada sem inconformidades.');
     if($('sub').textContent)L.push('Obs.: '+$('sub').textContent)}
-  else ['crit','rel','edu'].forEach(n=>{const it=r.lista.filter(x=>x.n===n);if(it.length)L.push(NV[n],'MOTIVO: '+it.map(x=>x.x).join('; '),'')});
+  else ['crit','rel','edu'].forEach(n=>{const it=r.lista.filter(x=>x.n===n);if(it.length)L.push({crit:'🔴 ',rel:'🟠 ',edu:'🟡 '}[n]+NV[n],'MOTIVO: '+it.map(x=>x.x).join('; '),'')});
   if($('obs').value.trim())L.push('Observação do auditor: '+$('obs').value.trim());
   return L.join('\n').trim();
 }
