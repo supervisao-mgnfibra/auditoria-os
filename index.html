@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Auditoria O.S. Instalação</title>
+<meta name="claude:search" content="Checklist para o atendente auditar O.S. de fibra: escolhe o tipo de O.S. (instalação e outros) e confere item a item. Confere se os conectores, a fibra e o equipamento foram lançados corretamente e marca itens extras como fixa fio, esticador e cabo UTP. Classifica a O.S. em conformidade ou inconformidade crítica, relevante ou educativa e gera um resumo para copiar. Visual escuro em preto, vermelho e branco.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: direto, operacional, de conferência rápida
+   IDEA: a etiqueta de inspeção / carimbo de auditoria da O.S.
+   PICTURE: o próprio formulário + selo grande de APROVADA / REPROVADA
+   COLOUR and TYPE: preto MGN, vermelho #ED1C24, branco; Barlow Condensed nos títulos
+   LAYOUT: coluna do checklist + selo de resultado fixo ao lado (empilha no celular) */
+:root{color-scheme:dark;--bg:#000;--card:#111;--line:#2a2a2a;--ink:#fff;--mut:#D9D9D9;--dim:#9a9a9a;--red:#ED1C24;--ok:#22c55e;--warn:#f5a524}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,.big{font-family:"Barlow Condensed",Impact,sans-serif;letter-spacing:.3px;margin:0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.top{background:linear-gradient(120deg,#000 40%,#3a0507 100%);border-bottom:4px solid var(--red);padding:22px max(4vw,16px)}
+.top h1{font-size:clamp(30px,5vw,46px);line-height:1.05}
+.top h1 b{color:var(--red)}
+.top p{margin:4px 0 0;color:var(--mut)}
+.top .bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px}
+.troca{min-height:44px;padding:0 16px;border-radius:10px;border:1px solid #fff;background:transparent;color:#fff;font:600 15px Barlow;cursor:pointer}
+.home{max-width:900px;margin:0 auto;padding:28px max(4vw,16px)}
+.home h2{font-size:30px;margin-bottom:6px}.home>p{color:var(--mut);margin:0 0 18px}
+.tipos{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
+.tipo{display:flex;flex-direction:column;align-items:flex-start;gap:6px;text-align:left;min-height:120px;padding:18px;border-radius:14px;border:2px solid #4A4A4A;background:#111;color:#fff;cursor:pointer;font:16px Barlow}
+.tipo b{font:800 26px "Barlow Condensed"}.tipo span{color:var(--dim);font-size:14px}
+.tipo.on{border-color:var(--red);box-shadow:0 0 22px rgba(237,28,36,.35)}.tipo.on:hover{background:#1a0405}
+.tipo[disabled]{opacity:.45;cursor:not-allowed}
+.tipo .em{font:700 11px Barlow;background:#4A4A4A;color:#fff;padding:2px 8px;border-radius:99px}
+[hidden]{display:none!important}
+.hb{display:flex;flex-wrap:wrap;align-items:center;gap:10px}#quem{font-weight:600;color:var(--mut)}
+.login{max-width:380px;background:#111;border:1px solid var(--line);border-radius:14px;padding:22px;display:grid;gap:12px}
+.login h2{font-size:30px}.login p{margin:0;color:var(--dim);font-size:14px}
+input[type=password]{width:100%;margin-top:4px;background:#000;color:#fff;border:1px solid #4A4A4A;border-radius:10px;padding:11px 12px;font:16px Barlow}
+#lmsg{min-height:20px;font-size:14px;color:#ff6b70}
+#msg.err{color:#ff6b70}
+.btn[disabled]{opacity:.6;cursor:wait}
+</style>
+<header class="top"><div class="bar">
+  <div><h1><b>MGN FIBRA</b> · <span id="titulo">Auditoria de O.S.</span></h1>
+  <p id="subt">Escolha o tipo de O.S. que você vai auditar.</p></div>
+  <div class="hb"><span id="quem" hidden></span><button class="troca" id="troca" hidden>Trocar tipo de O.S.</button><button class="troca" id="sair" hidden>Sair</button></div></div>
+</header>
+<section class="home" id="tela-login">
+  <form class="login" id="flogin">
+    <h2>Entrar</h2><p>Use o usuário e a senha que o gerente técnico te passou.</p>
+    <label class="f">Usuário<input type="text" id="lu" autocomplete="username" autocapitalize="none" required></label>
+    <label class="f">Senha<input type="password" id="ls" autocomplete="current-password" required></label>
+    <button class="btn" id="lbtn" type="submit">Entrar</button>
+    <div id="lmsg" role="status"></div>
+  </form>
+</section>
+<section class="home" id="home" hidden>
+  <h2>Qual tipo de O.S. você vai auditar?</h2>
+  <p>Selecione para abrir o checklist correspondente.</p>
+  <div class="tipos">
+    <button class="tipo on" data-t="instalacao"><b>Instalação</b><span>Material, comodato, fibra e fotos da instalação</span></button>
+    <button class="tipo" disabled><b>Manutenção / reparo</b><span class="em">Em breve</span></button>
+    <button class="tipo" disabled><b>Mudança de endereço</b><span class="em">Em breve</span></button>
+    <button class="tipo" disabled><b>Troca de equipamento</b><span class="em">Em breve</span></button>
+  </div>
+</section>
+
+<style>
+.wrap{max-width:1180px;margin:0 auto;padding:24px max(4vw,16px);display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:24px;align-items:start}
+@media(max-width:880px){.wrap{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px;margin-bottom:18px}
+.card h2{font-size:26px;display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.tag{font:600 12px Barlow;padding:3px 9px;border-radius:99px;background:var(--red);color:#fff}
+.tag.op{background:#4A4A4A}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+label.f{display:block;font-size:14px;color:var(--mut)}
+input[type=text],input[type=number],input[type=date],textarea{width:100%;margin-top:4px;background:#000;color:#fff;border:1px solid #4A4A4A;border-radius:10px;padding:11px 12px;font:16px Barlow}
+textarea{min-height:80px;resize:vertical}
+input:focus,textarea:focus,button:focus-visible{outline:2px solid var(--red);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;padding:12px 0;border-top:1px solid var(--line)}
+.row:first-of-type{border-top:0}
+.step{display:flex;align-items:center;gap:6px}
+.step button{width:44px;height:44px;border-radius:10px;border:1px solid #4A4A4A;background:#1b1b1b;color:#fff;font-size:22px;cursor:pointer}
+.step output{width:40px;text-align:center;font:800 26px "Barlow Condensed"}
+.dot{display:inline-block;width:14px;height:14px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.seg{display:flex;gap:8px}
+.seg button{min-height:44px;padding:0 18px;border-radius:10px;border:1px solid #4A4A4A;background:#1b1b1b;color:#fff;font:600 15px Barlow;cursor:pointer}
+.seg button.on.s{background:var(--ok);border-color:var(--ok);color:#000}
+.seg button.on.n{background:var(--red);border-color:var(--red)}
+.hint{font-size:14px;margin-top:8px;color:var(--dim)}
+.hint.bad{color:#ff6b70}.hint.good{color:var(--ok)}
+.chk{display:flex;align-items:center;gap:10px;min-height:44px;cursor:pointer}
+.chk input{width:22px;height:22px;accent-color:var(--red)}
+.ex{width:160px;font-size:14px;color:var(--mut)}.ex:not(.show){display:none!important}.ex.show{display:block;animation:pop .25s}.ex input{border-color:var(--red)!important}@keyframes pop{from{opacity:0;transform:translateY(-4px)}}
+</style>
+<main class="wrap" id="ck-instalacao" hidden>
+<div>
+  <section class="card">
+    <h2>Dados da O.S.</h2>
+    <div class="grid">
+      <label class="f">Nº da O.S.<input type="text" id="os" inputmode="numeric" placeholder="Ex.: 154872"></label>
+      <label class="f">Contrato / cliente<input type="text" id="cli" placeholder="Código do contrato"></label>
+      <label class="f">Técnico<input type="text" id="tec"></label>
+      <label class="f">Atendente auditor<input type="text" id="aud" readonly title="Preenchido pelo login"></label>
+      <label class="f">Data da instalação<input type="date" id="dt"></label>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>1. Conectores <span class="tag">Obrigatório</span></h2>
+    <div class="row"><span><span class="dot" style="background:#22c55e"></span>Conector <b>APC</b> (verde)</span>
+      <div class="step"><button data-c="apc" data-d="-1" aria-label="Menos APC">−</button><output id="apc">0</output><button data-c="apc" data-d="1" aria-label="Mais APC">+</button></div></div>
+    <div class="row"><span><span class="dot" style="background:#2f7bff"></span>Conector <b>UPC</b> (azul)</span>
+      <div class="step"><button data-c="upc" data-d="-1" aria-label="Menos UPC">−</button><output id="upc">0</output><button data-c="upc" data-d="1" aria-label="Mais UPC">+</button></div></div>
+    <p class="hint" id="hcon">Aceito: 1 APC + 1 UPC, 2 APC ou 2 UPC. Mínimo 2 conectores.</p>
+  </section>
+
+  <section class="card">
+    <h2>2. Fibra (drop) <span class="tag">Obrigatório</span></h2>
+    <div class="row"><span>A fibra foi lançada na O.S.?</span>
+      <div class="seg" data-k="fibra"><button class="s">Sim</button><button class="n">Não</button></div></div>
+    <div class="row" id="fl-row" style="display:none"><span>O técnico informou na O.S. que <b>já tinha fibra no local</b>?</span>
+      <div class="seg" data-k="flocal"><button class="s">Sim, informou</button><button class="n">Não informou</button></div></div>
+    <label class="f" style="max-width:220px">Metragem lançada (m) — opcional<input type="number" id="met" min="0" inputmode="numeric"></label>
+  </section>
+
+  <section class="card">
+    <h2>3. Equipamento <span class="tag">Obrigatório</span></h2>
+    <div class="row"><span>Qual equipamento foi lançado? (pode marcar mais de um)</span>
+      <div class="seg" id="eq"><button class="s" data-e="ONT">ONT</button><button class="s" data-e="Roteador">Roteador</button><button class="s" data-e="ONU">ONU</button><button class="n" data-e="none">Não lançado</button></div></div>
+    <style>.macs{display:flex;flex-wrap:wrap;gap:12px;margin-top:6px}.macs .eqb{border:1px solid var(--line);border-radius:12px;padding:12px;width:100%}.macs .eqb label{width:190px}.macs .eqb .seg{margin-top:8px;flex-wrap:wrap}.macs input{text-transform:uppercase;letter-spacing:3px;font-weight:600;border-color:var(--red)!important}</style>
+    <div class="macs" id="macs"></div>
+    <p class="hint" id="hmac" style="display:none">Para cada equipamento: os <b>4 últimos dígitos</b> do MAC e onde foi lançado. O correto é <b>comodato</b>.</p>
+  </section>
+
+  <style>
+  .ph{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;padding:10px 0;border-top:1px solid var(--line)}
+  .ph:first-of-type{border-top:0}
+  .ph .seg button{padding:0 12px;font-size:14px}
+  .seg button.on.w{background:var(--warn);border-color:var(--warn);color:#000}
+  .cnt{font:600 14px Barlow;color:var(--mut);margin-left:auto}
+  </style>
+  <section class="card">
+    <h2>4. Fotos da O.S. <span class="tag">Obrigatório</span><span class="cnt" id="pcnt"></span></h2>
+    <div id="phl"></div>
+    <div class="ph"><span><b>MGN PLAY</b> instalado</span>
+      <div class="seg" id="play">
+        <button class="s" data-p="ok">Instalado c/ foto</button>
+        <button class="n" data-p="semfoto">Instalado s/ foto</button>
+        <button class="w" data-p="motivo">Não instalado c/ motivo</button>
+        <button class="n" data-p="semmotivo">Não instalado s/ motivo</button>
+      </div></div>
+    <label class="f ex" id="ex-play" style="width:100%">Justificativa do técnico (obrigatória)<input type="text" id="pmot" placeholder="Ex.: cliente sem controle remoto"></label>
+    <div class="row" style="margin-top:8px"><span>Conferência rápida da metragem (pelas fotos)</span>
+      <div class="grid" style="grid-template-columns:repeat(2,120px);gap:8px">
+        <label class="f">Inicial<input type="number" id="mi" inputmode="numeric"></label>
+        <label class="f">Final<input type="number" id="mf" inputmode="numeric"></label></div></div>
+    <p class="hint" id="hmet">Digite as leituras das fotos: o sistema calcula e compara com a metragem lançada.</p>
+  </section>
+
+  <section class="card">
+    <h2>Itens extras <span class="tag op">Se houver</span></h2>
+    <div class="row"><label class="chk"><input type="checkbox" data-x="ff"> Fixa fio</label><label class="ex" id="ex-ff">Quantidade (un)<input type="number" min="1" inputmode="numeric" placeholder="0" id="q-ff"></label></div>
+    <div class="row"><label class="chk"><input type="checkbox" data-x="eg"> Enforca gato</label><label class="ex" id="ex-eg">Quantidade (un)<input type="number" min="1" inputmode="numeric" placeholder="0" id="q-eg"></label></div>
+    <div class="row"><label class="chk"><input type="checkbox" data-x="utp"> Cabo UTP</label><label class="ex" id="ex-utp">Metros de cabo<input type="number" min="1" inputmode="numeric" placeholder="0" id="q-utp"></label></div>
+    <label class="f" style="margin-top:10px">Observações<textarea id="obs" placeholder="Algo fora do padrão? Escreva aqui."></textarea></label>
+  </section>
+</div>
+
+<style>
+.side{position:sticky;top:16px}
+@media(max-width:880px){.side{position:static}}
+.seal{border-radius:16px;padding:22px;text-align:center;border:3px dashed #4A4A4A;transition:.25s}
+.seal .big{font-size:44px;line-height:1}
+.seal.ok{border-color:var(--ok);box-shadow:0 0 28px rgba(34,197,94,.35)}.seal.ok .big{color:var(--ok)}
+.seal.bad{border-color:var(--red);box-shadow:0 0 28px rgba(237,28,36,.45)}.seal.bad .big{color:var(--red)}
+.seal.pend .big{color:var(--warn)}
+.seal.crit{border-color:var(--red);border-style:solid;box-shadow:0 0 28px rgba(237,28,36,.5)}.seal.crit .big{color:var(--red)}
+.seal.rel{border-color:#f97316;border-style:solid}.seal.rel .big{color:#f97316}
+.seal.edu{border-color:#facc15;border-style:solid}.seal.edu .big{color:#facc15}
+.seal.nd{border-color:#D9D9D9}.seal.nd .big{color:#D9D9D9}
+.seal .big{font-size:clamp(24px,2.4vw,30px);overflow-wrap:anywhere}.seal .sub{font:700 15px Barlow;color:var(--mut);margin-top:4px}
+.lv{font:700 11px Barlow;padding:1px 6px;border-radius:4px;margin-right:6px;color:#000;white-space:nowrap}
+.lv.crit{background:var(--red);color:#fff}.lv.rel{background:#f97316}.lv.edu{background:#facc15}.lv.nd{background:#D9D9D9}
+.seal ul{text-align:left;padding-left:18px;margin:12px 0 0;font-size:15px;color:var(--mut)}
+.btn{width:100%;min-height:48px;margin-top:12px;border-radius:12px;border:0;background:var(--red);color:#fff;font:700 17px Barlow;cursor:pointer}
+.btn.g{background:#1b1b1b;border:1px solid #4A4A4A}
+#msg{min-height:22px;font-size:14px;color:var(--ok);text-align:center;margin-top:8px}
+.hist{margin-top:18px}.hist h2{font-size:22px;margin-bottom:8px}
+.hist li{display:flex;justify-content:space-between;gap:8px;padding:7px 0;border-top:1px solid var(--line);font-size:14px}
+.hist ul{list-style:none;padding:0;margin:0}
+.hist .s{font-weight:600}.ok-t{color:var(--ok)}.bad-t{color:#ff6b70}
+.note{font-size:12px;color:var(--dim);margin-top:6px}
+</style>
+<aside class="side">
+  <div class="seal pend" id="seal"><div class="big" id="res">EM ANÁLISE</div><div class="sub" id="sub"></div><ul id="mot"></ul></div>
+  <button class="btn" id="save">Registrar no SGP</button>
+  <button class="btn g" id="copy">Copiar resumo (WhatsApp)</button>
+  <button class="btn g" id="clr">Nova auditoria</button>
+  <div id="msg" role="status"></div>
+  <div class="card hist"><h2>Auditadas hoje</h2><ul id="hl"></ul>
+    <p class="note">O comentário vai para a O.S. no SGP. Esta lista é só um lembrete deste navegador.</p></div>
+</aside>
+</main>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const st={apc:0,upc:0,fibra:null,equip:null};
+const TIPOS={instalacao:{nome:'Instalação',sub:'Itens obrigatórios: 2 conectores, fibra, equipamento em comodato e fotos.'}};
+let tipoAtual=null;
+const API='https://script.google.com/macros/s/AKfycbzqBeCS71_2eDCqRa1iO2g77XcaK9VaQxhLk-Lyhexm7HquUwl_K83hhaQhXqhDsPwGtg/exec';
+const SK='mgn-audit-sessao';
+let ses=null;try{ses=JSON.parse(localStorage.getItem(SK)||'null')}catch(e){}
+if(ses&&Date.now()-ses.t>11.5*3600e3)ses=null;
+async function api(dados){
+  const r=await fetch(API,{method:'POST',body:JSON.stringify(dados)});
+  return r.json();
+}
+function setSes(s){ses=s;try{s?localStorage.setItem(SK,JSON.stringify(s)):localStorage.removeItem(SK)}catch(e){}
+  $('quem').textContent=s?'Olá, '+s.nome:'';$('quem').hidden=!s;$('sair').hidden=!s;$('aud').value=s?s.nome:'';}
+$('flogin').onsubmit=async ev=>{
+  ev.preventDefault();const b=$('lbtn');b.disabled=true;b.textContent='Entrando...';$('lmsg').textContent='';
+  try{const r=await api({acao:'login',usuario:$('lu').value,senha:$('ls').value});
+    if(r.ok){setSes({sessao:r.sessao,nome:r.nome,t:Date.now()});$('ls').value='';abrir(location.hash.slice(1))}
+    else $('lmsg').textContent=r.erro||'Não foi possível entrar.';
+  }catch(e){$('lmsg').textContent='Sem conexão com o servidor. Tente de novo.'}
+  b.disabled=false;b.textContent='Entrar';
+};
+$('sair').onclick=()=>{setSes(null);abrir(null)};
+function abrir(t){
+  if(!ses){tipoAtual=null;$('tela-login').hidden=false;$('home').hidden=true;$('troca').hidden=true;document.querySelectorAll('[id^=ck-]').forEach(x=>x.hidden=true);return}
+  $('tela-login').hidden=true;
+  tipoAtual=TIPOS[t]?t:null;
+  $('home').hidden=!!tipoAtual;$('troca').hidden=!tipoAtual;
+  document.querySelectorAll('[id^=ck-]').forEach(x=>x.hidden=x.id!=='ck-'+tipoAtual);
+  $('titulo').textContent=tipoAtual?'Auditoria de O.S. de '+TIPOS[t].nome:'Auditoria de O.S.';
+  $('subt').textContent=tipoAtual?TIPOS[t].sub:'Escolha o tipo de O.S. que você vai auditar.';
+  if(location.hash!=='#'+(tipoAtual||''))history.replaceState(null,'',tipoAtual?'#'+tipoAtual:location.pathname);
+  window.scrollTo(0,0);
+}
+document.querySelectorAll('.tipo[data-t]').forEach(b=>b.onclick=()=>abrir(b.dataset.t));
+$('troca').onclick=()=>abrir(null);
+window.addEventListener('hashchange',()=>abrir(location.hash.slice(1)));
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+$('dt').value=today();
+
+
+document.querySelectorAll('.step button').forEach(b=>b.onclick=()=>{const c=b.dataset.c;st[c]=Math.max(0,Math.min(4,st[c]+ +b.dataset.d));$(c).textContent=st[c];calc()});
+const FOTOS=['Metragem inicial do cabo','Metragem final do cabo','Sinal na CTO','Sinal chegando no cliente','Contrato escrito no conector','MAC do equipamento','Print das configurações','Frente da casa do cliente','Adesivo do drop','Identificação da CTO','Local onde o equipamento foi instalado'];
+const ph={};st.play=null;st.flocal=null;
+$('phl').innerHTML=FOTOS.map((f,i)=>'<div class="ph"><span>'+f+'</span><div class="seg" data-f="'+i+'"><button class="s" data-v="ok">OK</button><button class="n" data-v="falta">Faltando</button><button class="n" data-v="ruim">Ilegível</button></div></div>').join('');
+document.querySelectorAll('[data-f]').forEach(g=>g.querySelectorAll('button').forEach(b=>b.onclick=()=>{const was=b.classList.contains('on');g.querySelectorAll('button').forEach(x=>x.classList.remove('on'));if(was)delete ph[g.dataset.f];else{b.classList.add('on');ph[g.dataset.f]=b.dataset.v}calc()}));
+document.querySelectorAll('#play button').forEach(b=>b.onclick=()=>{const was=b.classList.contains('on');document.querySelectorAll('#play button').forEach(x=>x.classList.remove('on'));if(was)st.play=null;else{b.classList.add('on');st.play=b.dataset.p}$('ex-play').classList.toggle('show',st.play==='motivo');calc()});
+['mi','mf','met','pmot'].forEach(i=>$(i).oninput=calc);
+const macv={},lanc={};
+function macs(){
+  document.querySelectorAll('#macs input').forEach(i=>macv[i.dataset.m]=i.value);
+  const s=eqSel();
+  for(const k in lanc)if(!s.includes(k))delete lanc[k];
+  $('macs').innerHTML=s.map(e=>'<div class="eqb"><b>'+e+'</b><label class="f">MAC (4 últimos)<input type="text" maxlength="4" placeholder="A1B2" data-m="'+e+'" autocomplete="off"></label><div class="seg" data-l="'+e+'"><button class="s'+(lanc[e]==='com'?' on':'')+'" data-v="com">Lançado em comodato</button><button class="n'+(lanc[e]==='os'?' on':'')+'" data-v="os">Lançado direto na O.S.</button></div></div>').join('');
+  document.querySelectorAll('[data-l]').forEach(g=>g.querySelectorAll('button').forEach(b=>b.onclick=()=>{const was=b.classList.contains('on');g.querySelectorAll('button').forEach(x=>x.classList.remove('on'));if(was)delete lanc[g.dataset.l];else{b.classList.add('on');lanc[g.dataset.l]=b.dataset.v}calc()}));
+  document.querySelectorAll('#macs input').forEach(i=>{i.value=macv[i.dataset.m]||'';i.oninput=()=>{i.value=i.value.toUpperCase().replace(/[^0-9A-F]/g,'').slice(0,4)}});
+  $('hmac').style.display=s.length?'block':'none';
+}
+const macTxt=e=>{const i=document.querySelector('#macs [data-m="'+e+'"]');return i&&i.value?' (MAC …'+i.value+')':''};
+const eqSel=()=>[...document.querySelectorAll('#eq .on.s')].map(b=>b.dataset.e);
+document.querySelectorAll('#eq button').forEach(b=>b.onclick=()=>{
+  if(b.dataset.e==='none'){const was=b.classList.contains('on');document.querySelectorAll('#eq button').forEach(x=>x.classList.remove('on'));if(was)st.equip=null;else{b.classList.add('on');st.equip=false}}
+  else{document.querySelector('#eq [data-e=none]').classList.remove('on');b.classList.toggle('on');st.equip=eqSel().length?true:null}
+  macs();calc()});
+document.querySelectorAll('.seg[data-k]').forEach(g=>g.querySelectorAll('button').forEach(b=>b.onclick=()=>{const was=b.classList.contains('on');g.querySelectorAll('button').forEach(x=>x.classList.remove('on'));if(was)st[g.dataset.k]=null;else{b.classList.add('on');st[g.dataset.k]=b.classList.contains('s')}calc()}));
+document.querySelectorAll('[data-x]').forEach(c=>c.onchange=()=>{$('ex-'+c.dataset.x).classList.toggle('show',c.checked);if(c.checked)$('q-'+c.dataset.x).focus();else $('q-'+c.dataset.x).value=''});
+
+const NV={crit:'INCONFORMIDADE CRÍTICA',rel:'INCONFORMIDADE RELEVANTE',edu:'INCONFORMIDADE EDUCATIVA',nd:'INCONFORMIDADE'};
+const NT={crit:'Crítica',rel:'Relevante',edu:'Educativa',nd:'A definir'};
+function calc(){
+  const t=st.apc+st.upc,m=[],add=(n,x)=>m.push({n,x});
+  const h=$('hcon'),livre=st.fibra===false&&st.flocal===true;
+  if(livre){h.textContent='Já tinha fibra no local: conectores não são obrigatórios'+(t?' ('+st.apc+' APC + '+st.upc+' UPC lançados).':'.');h.className='hint good'}
+  else if(t>=2){h.textContent='OK: '+st.apc+' APC + '+st.upc+' UPC.';h.className='hint good'}
+  else if(t===0){h.textContent='Aceito: 1 APC + 1 UPC, 2 APC ou 2 UPC. Mínimo 2 conectores.';h.className='hint'}
+  else{h.textContent='Lançado só '+t+' conector. Precisa de pelo menos 2.';h.className='hint bad'}
+  if(t<2&&!livre)add(t===0?'crit':'rel',t===0?'Conectores não lançados':'Só 1 conector lançado (precisa de 2)');
+  $('fl-row').style.display=st.fibra===false?'flex':'none';
+  if(st.fibra===false&&st.flocal===false)add('crit','Drop não lançado e técnico não informou que já tinha fibra no local');
+  if(st.equip===false)add('crit','Equipamento não lançado em comodato');
+  const sel=eqSel();
+  sel.forEach(e=>{if(lanc[e]==='os')add('crit',e+' lançado direto na O.S. — técnico deve corrigir para comodato')});
+  const fl=FOTOS.filter((f,i)=>ph[i]==='falta');
+  if(ph[4]==='falta')add('rel','Contrato não escrito no conector (sem foto)');
+  if(ph[8]==='falta')add('rel','Adesivo do drop esquecido (sem foto)');
+  const fo=FOTOS.filter((f,i)=>ph[i]==='falta'&&i!==4&&i!==8);
+  if(fo.length&&fl.length>=2)add('rel',(fo.length>1?'Fotos faltando: ':'Foto faltando: ')+fo.join(', ')+(fl.length>=2?' ('+fl.length+' fotos faltando no total)':''));
+  const il=FOTOS.filter((f,i)=>ph[i]==='ruim');
+  if(il.length>=2)add('edu',il.length+' fotos ilegíveis: '+il.join(', '));
+  if(st.play==='semfoto')add('rel','MGN PLAY sem foto');
+  if(st.play==='semmotivo')add('rel','MGN PLAY não instalado e sem justificativa do técnico');
+  const resp=Object.keys(ph).length;$('pcnt').textContent=resp+'/'+FOTOS.length+' conferidas';
+  const mi=+$('mi').value,mf=+$('mf').value,hm=$('hmet');
+  if($('mi').value&&$('mf').value){const d=Math.abs(mf-mi),l=+$('met').value;
+    if($('met').value&&Math.abs(d-l)>5){hm.textContent='Fotos indicam '+d+' m, mas foram lançados '+l+' m. Verifique.';hm.className='hint bad'}
+    else{hm.textContent='Fotos indicam '+d+' m de cabo'+($('met').value?' (bate com o lançado).':'.');hm.className='hint good'}}
+  else{hm.textContent='Digite as leituras das fotos: o sistema calcula e compara com a metragem lançada.';hm.className='hint'}
+  const pend=st.fibra===null||(st.fibra===false&&st.flocal===null)||st.equip===null||resp<FOTOS.length||st.play===null||(st.play==='motivo'&&!$('pmot').value.trim())||sel.some(e=>!lanc[e]);
+  const firme=m.some(x=>!/^Conectores não/.test(x.x));
+  const nivel=['crit','rel','edu','nd'].find(n=>m.some(x=>x.n===n));
+  const s=$('seal');let label;
+  if(m.length&&(firme||!pend)){s.className='seal '+nivel;label=NV[nivel]}
+  else if(pend){s.className='seal pend';label='EM ANÁLISE'}
+  else{s.className='seal ok';label='CONFORMIDADE'}
+  $('res').textContent=label;
+  const tol=[];if(il.length===1)tol.push('1 foto ilegível: '+il[0]);if(fl.length===1&&fo.length===1)tol.push('1 foto faltando: '+fo[0]);
+  $('sub').textContent=pend&&m.length&&firme?'Ainda faltam itens a conferir':(!pend&&tol.length?'Tolerado – '+tol.join(' · '):'');
+  const show=!s.className.includes('pend')&&!s.className.includes('ok');
+  $('mot').innerHTML=(show?m.filter(x=>!(pend&&/^Conectores não/.test(x.x))):[]).map(x=>'<li><span class="lv '+x.n+'">'+NT[x.n]+'</span>'+x.x+'</li>').join('');
+  return {ok:label==='CONFORMIDADE',bad:show,pend,label,lista:m,m:m.map(x=>NT[x.n]+': '+x.x)};
+}
+
+function extras(){
+  const n={ff:'Fixa fio',eg:'Enforca gato',utp:'Cabo UTP'},u={ff:'un',eg:'un',utp:'m'},o=[];
+  document.querySelectorAll('[data-x]').forEach(c=>{if(c.checked){const q=$('q-'+c.dataset.x).value;o.push(n[c.dataset.x]+(q?' ('+q+' '+u[c.dataset.x]+')':''))}});
+  return o;
+}
+
+function resumo(){
+  const r=calc(),ex=extras();
+  return ['*AUDITORIA O.S. INSTALAÇÃO – MGN FIBRA*',
+  'O.S.: '+($('os').value||'-')+' | Contrato: '+($('cli').value||'-'),
+  'Técnico: '+($('tec').value||'-')+' | Auditor: '+($('aud').value||'-'),
+  'Data: '+$('dt').value.split('-').reverse().join('/'),'',
+  'Conectores: '+st.apc+' APC + '+st.upc+' UPC '+(st.apc+st.upc>=2||(st.fibra===false&&st.flocal)?'✅':'❌'),
+  'Fibra: '+(st.fibra?'lançada ✅':st.fibra===false?(st.flocal?'não lançada – já tinha fibra no local ✅':st.flocal===false?'NÃO lançada, sem informar fibra no local ❌':'não lançada'):'não conferido')+($('met').value?' ('+$('met').value+' m)':''),
+  'Equipamento: '+(st.equip?eqSel().map(e=>e+macTxt(e)+(lanc[e]==='com'?' comodato ✅':lanc[e]==='os'?' direto na O.S. ❌':'')).join(' + '):st.equip===false?'NÃO lançado ❌':'não conferido'),
+  'Fotos: '+(FOTOS.every((f,i)=>ph[i]==='ok')?'todas OK ✅':FOTOS.filter((f,i)=>ph[i]&&ph[i]!=='ok').map(f=>f+' ❌').join(', ')||'não conferidas'),
+  'MGN PLAY: '+({ok:'instalado ✅',semfoto:'instalado sem foto ❌',motivo:'não instalado – motivo: '+($('pmot').value||'-')+' ⚠️',semmotivo:'não instalado sem motivo ❌'}[st.play]||'não conferido'),
+  ($('mi').value&&$('mf').value)?'Metragem pelas fotos: '+Math.abs($('mf').value-$('mi').value)+' m':'',
+  'Extras: '+(ex.length?ex.join(', '):'nenhum'),
+  $('obs').value?'Obs.: '+$('obs').value:'','',
+  '*Resultado: '+r.label+'*',...(r.bad?r.m.map(x=>'• '+x):[])].filter((l,i,a)=>l!==''||a[i-1]!=='').join('\n');
+}
+
+let mt;const msg=(t,err,ms)=>{clearTimeout(mt);$('msg').textContent=t;$('msg').className=err?'err':'';mt=setTimeout(()=>$('msg').textContent='',ms||4000)};
+$('copy').onclick=async()=>{try{await navigator.clipboard.writeText(resumo());msg('Resumo copiado.')}catch(e){msg('Não consegui copiar. Selecione e copie manualmente.')}};
+
+const KEY='mgn-audit-inst';
+const load=()=>{try{return JSON.parse(localStorage.getItem(KEY)||'[]')}catch(e){return[]}};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function hist(){
+  const l=load().filter(x=>x.dia===today());
+  $('hl').innerHTML=l.length?l.map(x=>'<li><span>O.S. '+esc(x.os)+' · '+esc(x.tec||'-')+'</span><span class="s '+(x.res==='CONFORMIDADE'||x.res==='APROVADA'?'ok-t':'bad-t')+'">'+esc(x.res)+'</span></li>').join(''):'<li><span>Nenhuma ainda.</span></li>';
+}
+function comentarioSGP(r){
+  const d=$('dt').value.split('-').reverse().join('/'),L=['AUDITORIA DE O.S. DE '+TIPOS[tipoAtual].nome.toUpperCase(),
+    'Auditor: {AUDITOR} | Técnico: '+($('tec').value||'-')+' | Data: '+d,''];
+  if(r.ok){L.push('CONFORMIDADE ✅','Parabéns'+($('tec').value?', '+$('tec').value:'')+'! Instalação auditada sem inconformidades.');
+    if($('sub').textContent)L.push('Obs.: '+$('sub').textContent)}
+  else ['crit','rel','edu'].forEach(n=>{const it=r.lista.filter(x=>x.n===n);if(it.length)L.push(NV[n],'MOTIVO: '+it.map(x=>x.x).join('; '),'')});
+  if($('obs').value.trim())L.push('Observação do auditor: '+$('obs').value.trim());
+  return L.join('\n').trim();
+}
+$('save').onclick=async()=>{
+  const r=calc();
+  if(!ses){abrir(null);return}
+  if(!$('os').value.trim()){msg('Informe o nº da O.S.',1);$('os').focus();return}
+  if(r.pend){msg('Termine de conferir todos os itens antes de registrar.',1);return}
+  const mq=[...document.querySelectorAll('#macs input')].find(i=>i.value.length!==4);
+  if(mq){msg('Informe os 4 últimos dígitos do MAC '+mq.dataset.m+'.',1);mq.focus();return}
+  const sq=[...document.querySelectorAll('[data-x]:checked')].find(c=>!$('q-'+c.dataset.x).value);
+  if(sq){msg('Informe a quantidade do item extra marcado.',1);$('q-'+sq.dataset.x).focus();return}
+  const os=$('os').value.trim();
+  if(load().some(x=>x.os===os&&x.dia===today())&&$('save').dataset.conf!==os){$('save').dataset.conf=os;msg('Essa O.S. já foi registrada hoje. Clique de novo para enviar mesmo assim.',1,8000);return}
+  const b=$('save');b.disabled=true;b.textContent='Enviando ao SGP...';
+  try{
+    const res=await api({acao:'registrar',sessao:ses.sessao,tipo:TIPOS[tipoAtual].nome,os,contrato:$('cli').value,tecnico:$('tec').value,
+      data:$('dt').value.split('-').reverse().join('/'),resultado:r.label,motivos:r.m,comentario:comentarioSGP(r)});
+    if(res.ok){
+      const l=load();l.unshift({dia:today(),hora:new Date().toLocaleTimeString('pt-BR'),os,tec:$('tec').value,res:r.label,texto:resumo()});
+      try{localStorage.setItem(KEY,JSON.stringify(l.slice(0,300)))}catch(e){}
+      hist();msg('✅ Comentário registrado na O.S. '+os+' no SGP.',0,6000);delete b.dataset.conf;
+    }else if(res.relogar){setSes(null);abrir(null);$('lmsg').textContent='Sua sessão expirou. Entre de novo e clique em Registrar.'}
+    else msg('Não registrou: '+(res.erro||'erro desconhecido'),1,10000);
+  }catch(e){msg('Sem conexão com o servidor. Nada foi registrado, tente de novo.',1,8000)}
+  b.disabled=false;b.textContent='Registrar no SGP';
+};
+$('clr').onclick=()=>{
+  ['os','cli','tec','met','obs','q-ff','q-eg','q-utp'].forEach(i=>$(i).value='');
+  st.apc=st.upc=0;st.fibra=st.equip=st.flocal=null;$('apc').textContent=0;$('upc').textContent=0;
+  document.querySelectorAll('.seg button').forEach(b=>b.classList.remove('on'));
+  for(const k in macv)delete macv[k];for(const k in lanc)delete lanc[k];$('macs').innerHTML='';$('hmac').style.display='none';['mi','mf','pmot'].forEach(i=>$(i).value='');
+  for(const k in ph)delete ph[k];st.play=null;$('ex-play').classList.remove('show');
+  document.querySelectorAll('[data-x]').forEach(c=>{c.checked=false;$('ex-'+c.dataset.x).classList.remove('show')});
+  $('dt').value=today();calc();$('os').focus();
+};
+setSes(ses);calc();hist();abrir(location.hash.slice(1));
+}
+</script>
+</body>
+</html>
