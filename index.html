@@ -137,7 +137,7 @@ input:focus,textarea:focus,button:focus-visible{outline:2px solid var(--red);out
       <div class="seg" id="eq"><button class="s" data-e="ONT">ONT</button><button class="s" data-e="Roteador">Roteador</button><button class="s" data-e="ONU">ONU</button><button class="n" data-e="none">Não lançado</button></div></div>
     <style>.macs{display:flex;flex-wrap:wrap;gap:12px;margin-top:6px}.macs .eqb{border:1px solid var(--line);border-radius:12px;padding:12px;width:100%}.macs .eqb label{width:190px}.macs .eqb .seg{margin-top:8px;flex-wrap:wrap}.macs input{text-transform:uppercase;letter-spacing:3px;font-weight:600;border-color:var(--red)!important}</style>
     <div class="macs" id="macs"></div>
-    <p class="hint" id="hmac" style="display:none">Para cada equipamento: os <b>4 últimos dígitos</b> do MAC da foto, onde foi lançado (o correto é <b>comodato</b>) e se o MAC da foto <b>confere</b> com a saída do equipamento.</p>
+    <p class="hint" id="hmac" style="display:none">Para cada equipamento: onde foi lançado (o correto é <b>comodato</b>) e se o MAC da foto <b>confere</b> com a saída do equipamento.</p>
   </section>
 
   <section class="card">
@@ -272,13 +272,13 @@ function macs(){
   const s=eqSel();
   for(const k in lanc)if(!s.includes(k))delete lanc[k];
   for(const k in mst)if(!s.includes(k))delete mst[k];
-  $('macs').innerHTML=s.map(e=>'<div class="eqb"><b>'+e+'</b><label class="f">MAC da foto (4 últimos)<input type="text" maxlength="4" placeholder="A1B2" data-m="'+e+'" autocomplete="off"></label><div class="seg" data-l="'+e+'"><button class="s'+(lanc[e]==='com'?' on':'')+'" data-v="com">Lançado em comodato</button><button class="n'+(lanc[e]==='os'?' on':'')+'" data-v="os">Lançado direto na O.S.</button></div><div class="seg" data-mc="'+e+'"><button class="s'+(mst[e]==='ok'?' on':'')+'" data-v="ok">MAC confere</button><button class="n'+(mst[e]==='div'?' on':'')+'" data-v="div">MAC divergente</button></div></div>').join('');
+  $('macs').innerHTML=s.map(e=>'<div class="eqb"><b>'+e+'</b><div class="seg" data-l="'+e+'"><button class="s'+(lanc[e]==='com'?' on':'')+'" data-v="com">Lançado em comodato</button><button class="n'+(lanc[e]==='os'?' on':'')+'" data-v="os">Lançado direto na O.S.</button></div><div class="seg" data-mc="'+e+'"><button class="s'+(mst[e]==='ok'?' on':'')+'" data-v="ok">MAC confere</button><button class="n'+(mst[e]==='div'?' on':'')+'" data-v="div">MAC divergente</button></div></div>').join('');
   document.querySelectorAll('[data-mc]').forEach(g=>g.querySelectorAll('button').forEach(b=>b.onclick=()=>{const was=b.classList.contains('on');g.querySelectorAll('button').forEach(x=>x.classList.remove('on'));if(was)delete mst[g.dataset.mc];else{b.classList.add('on');mst[g.dataset.mc]=b.dataset.v}calc()}));
   document.querySelectorAll('[data-l]').forEach(g=>g.querySelectorAll('button').forEach(b=>b.onclick=()=>{const was=b.classList.contains('on');g.querySelectorAll('button').forEach(x=>x.classList.remove('on'));if(was)delete lanc[g.dataset.l];else{b.classList.add('on');lanc[g.dataset.l]=b.dataset.v}calc()}));
   document.querySelectorAll('#macs input').forEach(i=>{i.value=macv[i.dataset.m]||'';i.oninput=()=>{i.value=i.value.toUpperCase().replace(/[^0-9A-F]/g,'').slice(0,4)}});
   $('hmac').style.display=s.length?'block':'none';
 }
-const macTxt=e=>{const i=document.querySelector('#macs [data-m="'+e+'"]');return i&&i.value?' (MAC …'+i.value+')':''};
+const macTxt=()=>'';
 const eqSel=()=>[...document.querySelectorAll('#eq .on.s')].map(b=>b.dataset.e);
 document.querySelectorAll('#eq button').forEach(b=>b.onclick=()=>{
   if(b.dataset.e==='none'){const was=b.classList.contains('on');document.querySelectorAll('#eq button').forEach(x=>x.classList.remove('on'));if(was)st.equip=null;else{b.classList.add('on');st.equip=false}}
@@ -348,7 +348,7 @@ function resumo(){
   'Data: '+$('dt').value.split('-').reverse().join('/'),'',
   'Conectores: '+st.apc+' APC + '+st.upc+' UPC '+(st.apc+st.upc>=2||(st.fibra===false&&st.flocal)?'✅':'❌'),
   'Fibra: '+(st.fibra?'lançada ✅':st.fibra===false?(st.flocal?'não lançada – já tinha fibra no local ✅':st.flocal===false?'NÃO lançada, sem informar fibra no local ❌':'não lançada'):'não conferido')+($('met').value?' ('+$('met').value+' m)':''),
-  'Equipamento: '+(st.equip?eqSel().map(e=>e+macTxt(e)+(lanc[e]==='com'?' comodato ✅':lanc[e]==='os'?' direto na O.S. ❌':'')+(mst[e]==='div'?' MAC divergente ❌':'')).join(' + '):st.equip===false?'NÃO lançado ❌':'não conferido'),
+  'Equipamento: '+(st.equip?eqSel().map(e=>e+macTxt(e)+(lanc[e]==='com'?' comodato ✅':lanc[e]==='os'?' direto na O.S. ❌':'')+(mst[e]==='div'?' MAC divergente ❌':mst[e]==='ok'?' MAC confere':'')).join(' + '):st.equip===false?'NÃO lançado ❌':'não conferido'),
   'Fotos: '+((na=>FOTOS.every((f,i)=>na.includes(i)||ph[i]==='ok'))(st.fibra===false&&st.flocal?[0,1]:[])?'todas OK ✅':FOTOS.filter((f,i)=>!(st.fibra===false&&st.flocal&&i<2)&&ph[i]&&ph[i]!=='ok').map(f=>f+' ❌').join(', ')||'não conferidas'),
   'MGN PLAY: '+({ok:'instalado ✅',semfoto:'instalado sem foto ❌',motivo:'não instalado – motivo: '+($('pmot').value||'-')+' ⚠️',semmotivo:'não instalado sem motivo ❌'}[st.play]||'não conferido'),
   ($('mi').value&&$('mf').value)?'Metragem pelas fotos: '+Math.abs($('mf').value-$('mi').value)+' m':'',
@@ -381,8 +381,6 @@ $('save').onclick=async()=>{
   if(!ses){abrir(null);return}
   if(!$('os').value.trim()){msg('Informe o nº da O.S.',1);$('os').focus();return}
   if(r.pend){msg('Termine de conferir todos os itens antes de registrar.',1);return}
-  const mq=[...document.querySelectorAll('#macs input')].find(i=>i.value.length!==4);
-  if(mq){msg('Informe os 4 últimos dígitos do MAC '+mq.dataset.m+'.',1);mq.focus();return}
   const sq=[...document.querySelectorAll('[data-x]:checked')].find(c=>!$('q-'+c.dataset.x).value);
   if(sq){msg('Informe a quantidade do item extra marcado.',1);$('q-'+sq.dataset.x).focus();return}
   const os=$('os').value.trim();
