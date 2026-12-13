@@ -167,11 +167,11 @@ input:focus,textarea:focus,button:focus-visible{outline:2px solid var(--red);out
         <button class="n" data-p="semmotivo">Não instalado s/ motivo</button>
       </div></div>
     <label class="f ex" id="ex-play" style="width:100%">Justificativa do técnico (obrigatória)<input type="text" id="pmot" placeholder="Ex.: cliente sem controle remoto"></label>
-    <div class="row" style="margin-top:8px"><span>Conferência rápida da metragem (pelas fotos)</span>
+    <div id="metbox" hidden><div class="row" style="margin-top:8px"><span>Conferência da metragem (pelas fotos) <span class="tag">Obrigatório</span></span>
       <div class="grid" style="grid-template-columns:repeat(2,120px);gap:8px">
         <label class="f">Inicial<input type="number" id="mi" inputmode="numeric"></label>
         <label class="f">Final<input type="number" id="mf" inputmode="numeric"></label></div></div>
-    <p class="hint" id="hmet">Digite as leituras das fotos: o sistema calcula e compara com a metragem lançada.</p>
+    <p class="hint" id="hmet">Digite as leituras das fotos: o sistema calcula e compara com a metragem lançada.</p></div>
   </section>
   <section class="card">
     <h2>Observações</h2>
@@ -315,11 +315,12 @@ function calc(){
   if(st.play==='semmotivo')add('rel','MGN PLAY não instalado e sem justificativa do técnico');
   const nreq=FOTOS.length-NA.length,resp=FOTOS.filter((f,i)=>req(f,i)&&ph[i]).length;$('pcnt').textContent=resp+'/'+nreq+' conferidas';
   const mi=+$('mi').value,mf=+$('mf').value,hm=$('hmet');
+  const precisaMet=st.fibra===true;$('metbox').hidden=!precisaMet;
   if($('mi').value&&$('mf').value){const d=Math.abs(mf-mi),l=+$('met').value;
     if($('met').value&&Math.abs(d-l)>5){hm.textContent='Fotos indicam '+d+' m, mas foram lançados '+l+' m. Verifique.';hm.className='hint bad'}
     else{hm.textContent='Fotos indicam '+d+' m de cabo'+($('met').value?' (bate com o lançado).':'.');hm.className='hint good'}}
   else{hm.textContent='Digite as leituras das fotos: o sistema calcula e compara com a metragem lançada.';hm.className='hint'}
-  const pend=st.fibra===null||(st.fibra===false&&st.flocal===null)||st.equip===null||resp<nreq||st.play===null||(st.play==='motivo'&&!$('pmot').value.trim())||sel.some(e=>!lanc[e]||!mst[e]);
+  const pend=st.fibra===null||(st.fibra===false&&st.flocal===null)||st.equip===null||resp<nreq||(precisaMet&&!($('mi').value&&$('mf').value))||st.play===null||(st.play==='motivo'&&!$('pmot').value.trim())||sel.some(e=>!lanc[e]||!mst[e]);
   const firme=m.some(x=>!/^Conectores não/.test(x.x));
   const nivel=['crit','rel','edu','nd'].find(n=>m.some(x=>x.n===n));
   const s=$('seal');let label;
@@ -351,7 +352,7 @@ function resumo(){
   'Equipamento: '+(st.equip?eqSel().map(e=>e+macTxt(e)+(lanc[e]==='com'?' comodato ✅':lanc[e]==='os'?' direto na O.S. ❌':'')+(mst[e]==='div'?' MAC divergente ❌':mst[e]==='ok'?' MAC confere':'')).join(' + '):st.equip===false?'NÃO lançado ❌':'não conferido'),
   'Fotos: '+((na=>FOTOS.every((f,i)=>na.includes(i)||ph[i]==='ok'))(st.fibra===false&&st.flocal?[0,1]:[])?'todas OK ✅':FOTOS.filter((f,i)=>!(st.fibra===false&&st.flocal&&i<2)&&ph[i]&&ph[i]!=='ok').map(f=>f+' ❌').join(', ')||'não conferidas'),
   'MGN PLAY: '+({ok:'instalado ✅',semfoto:'instalado sem foto ❌',motivo:'não instalado – motivo: '+($('pmot').value||'-')+' ⚠️',semmotivo:'não instalado sem motivo ❌'}[st.play]||'não conferido'),
-  ($('mi').value&&$('mf').value)?'Metragem pelas fotos: '+Math.abs($('mf').value-$('mi').value)+' m':'',
+  (st.fibra===true&&$('mi').value&&$('mf').value)?'Metragem pelas fotos: '+Math.abs($('mf').value-$('mi').value)+' m':'',
   'Extras: '+(ex.length?ex.join(', '):'nenhum'),
   $('obs').value?'Obs.: '+$('obs').value:'','',
   '*Resultado: '+r.label+'*',...(r.bad?r.m.map(x=>'• '+x):[])].filter((l,i,a)=>l!==''||a[i-1]!=='').join('\n');
@@ -380,6 +381,7 @@ $('save').onclick=async()=>{
   const r=calc();
   if(!ses){abrir(null);return}
   if(!$('os').value.trim()){msg('Informe o nº da O.S.',1);$('os').focus();return}
+  if(st.fibra===true&&!($('mi').value&&$('mf').value)){msg('Informe a metragem inicial e final que aparecem nas fotos do cabo.',1);$('mi').focus();return}
   if(r.pend){msg('Termine de conferir todos os itens antes de registrar.',1);return}
   const sq=[...document.querySelectorAll('[data-x]:checked')].find(c=>!$('q-'+c.dataset.x).value);
   if(sq){msg('Informe a quantidade do item extra marcado.',1);$('q-'+sq.dataset.x).focus();return}
