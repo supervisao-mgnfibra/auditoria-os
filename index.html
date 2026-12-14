@@ -153,7 +153,7 @@ input:focus,textarea:focus,button:focus-visible{outline:2px solid var(--red);out
   .ph:first-of-type{border-top:0}
   .ph .seg button{padding:0 12px;font-size:14px}
   .seg button.on.w{background:var(--warn);border-color:var(--warn);color:#000}
-  .ph.na>span{color:var(--dim);text-decoration:line-through}.ph.na::after{content:'Não se aplica (já tinha fibra no local)';font-size:13px;color:var(--dim)}
+  .ph.na>span{color:var(--dim);text-decoration:line-through}.ph.na::after{content:'Não se aplica (já tinha drop no local)';font-size:13px;color:var(--dim)}
   .cnt{font:600 14px Barlow;color:var(--mut);margin-left:auto}
   </style>
   <section class="card">
@@ -302,11 +302,11 @@ function calc(){
   if(st.equip===false)add('crit','Equipamento não lançado em comodato');
   const sel=eqSel();
   sel.forEach(e=>{if(lanc[e]==='os')add('crit',e+' lançado direto na O.S. — técnico deve corrigir para comodato');if(mst[e]==='div')add('crit',e+' com MAC divergente (MAC da foto não bate com a saída do equipamento) — técnico deve corrigir a saída')});
-  const NA=livre?[0,1]:[];const req=(f,i)=>!NA.includes(i);
+  const NA=livre?[0,1,4,8]:[];const req=(f,i)=>!NA.includes(i);
   document.querySelectorAll('[data-f]').forEach(g=>{const na=NA.includes(+g.dataset.f);g.closest('.ph').classList.toggle('na',na);g.hidden=na});
   const fl=FOTOS.filter((f,i)=>req(f,i)&&ph[i]==='falta');
-  if(ph[4]==='falta')add('rel','Contrato não escrito no conector (sem foto)');
-  if(ph[8]==='falta')add('rel','Adesivo do drop esquecido (sem foto)');
+  if(!livre&&ph[4]==='falta')add('rel','Contrato não escrito no conector (sem foto)');
+  if(!livre&&ph[8]==='falta')add('rel','Adesivo do drop esquecido (sem foto)');
   const fo=FOTOS.filter((f,i)=>req(f,i)&&ph[i]==='falta'&&i!==4&&i!==8);
   if(fo.length&&fl.length>=2)add('rel',(fo.length>1?'Fotos faltando: ':'Foto faltando: ')+fo.join(', ')+(fl.length>=2?' ('+fl.length+' fotos faltando no total)':''));
   const il=FOTOS.filter((f,i)=>req(f,i)&&ph[i]==='ruim');
@@ -350,7 +350,7 @@ function resumo(){
   'Conectores: '+st.apc+' APC + '+st.upc+' UPC '+(st.apc+st.upc>=2||(st.fibra===false&&st.flocal)?'✅':'❌'),
   'Fibra: '+(st.fibra?'lançada ✅':st.fibra===false?(st.flocal?'não lançada – já tinha fibra no local ✅':st.flocal===false?'NÃO lançada, sem informar fibra no local ❌':'não lançada'):'não conferido')+($('met').value?' ('+$('met').value+' m)':''),
   'Equipamento: '+(st.equip?eqSel().map(e=>e+macTxt(e)+(lanc[e]==='com'?' comodato ✅':lanc[e]==='os'?' direto na O.S. ❌':'')+(mst[e]==='div'?' MAC divergente ❌':mst[e]==='ok'?' MAC confere':'')).join(' + '):st.equip===false?'NÃO lançado ❌':'não conferido'),
-  'Fotos: '+((na=>FOTOS.every((f,i)=>na.includes(i)||ph[i]==='ok'))(st.fibra===false&&st.flocal?[0,1]:[])?'todas OK ✅':FOTOS.filter((f,i)=>!(st.fibra===false&&st.flocal&&i<2)&&ph[i]&&ph[i]!=='ok').map(f=>f+' ❌').join(', ')||'não conferidas'),
+  'Fotos: '+((na=>FOTOS.every((f,i)=>na.includes(i)||ph[i]==='ok'))(st.fibra===false&&st.flocal?[0,1,4,8]:[])?'todas OK ✅':FOTOS.filter((f,i)=>!(st.fibra===false&&st.flocal&&[0,1,4,8].includes(i))&&ph[i]&&ph[i]!=='ok').map(f=>f+' ❌').join(', ')||'não conferidas'),
   'MGN PLAY: '+({ok:'instalado ✅',semfoto:'instalado sem foto ❌',motivo:'não instalado – motivo: '+($('pmot').value||'-')+' ⚠️',semmotivo:'não instalado sem motivo ❌'}[st.play]||'não conferido'),
   (st.fibra===true&&$('mi').value&&$('mf').value)?'Metragem pelas fotos: '+Math.abs($('mf').value-$('mi').value)+' m':'',
   'Extras: '+(ex.length?ex.join(', '):'nenhum'),
